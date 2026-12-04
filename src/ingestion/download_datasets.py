@@ -40,7 +40,7 @@ DATASETS = {
         "time_hints": ["date", "issue", "time", "month", "year"],
     },
     "aml": {
-        "hf_id": "VynFi/aml-100k",
+        "hf_id": "VynFi/vynfi-aml-100k",  # 2026-12 已更名（原 VynFi/aml-100k 失效）
         "out": RAW / "aml_100k.csv",
         "min_rows": 10000,
         "min_cols": 8,
