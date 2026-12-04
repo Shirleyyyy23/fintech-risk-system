@@ -1,0 +1,29 @@
+信用风险评估 - XGBoost 结果
+==================================================
+样本: 31,415 | 特征: 21 | 违约率: 21.56%
+AUC: 0.9405
+
+              precision    recall  f1-score   support
+
+         不违约      0.940     0.925     0.933      4928
+          违约      0.743     0.786     0.764      1355
+
+    accuracy                          0.895      6283
+   macro avg      0.842     0.856     0.848      6283
+weighted avg      0.898     0.895     0.896      6283
+
+混淆矩阵:
+[[4560  368]
+ [ 290 1065]]
+
+Top 10 特征重要性:
+  Loan Grade_D: 0.1288
+  Loan % of Income: 0.1215
+  Home Ownership_RENT: 0.1047
+  Interest Rate: 0.0814
+  Loan Grade_C: 0.0734
+  Previous Default_Yes: 0.0684
+  Home Ownership_OWN: 0.0592
+  Loan Grade_E: 0.0553
+  Annual Income_log: 0.0470
+  Loan Purpose_HOMEIMPROVEMENT: 0.0399
