@@ -55,3 +55,20 @@
   实际根因可能是密码格式。**排查顺序：先看解析出的 host 对不对，再看 1045（密码错）/ 1049（库不存在）/ 2003（连不上）**。
 - **复用**：任何 DSN（MySQL/PostgreSQL/Redis/MongoDB/HTTP API URL）都用 URL builder；
   另：`1045 Access denied` = 账号密码错，`1049 Unknown database` = 库没建，`2003` = 服务没起或地址错，三种要分清。
+
+---
+
+### 方法：预处理两个必踩坑 —— bool 不是数值 + 缺失值填充策略  | 2026-12-05
+- **场景**：AML 预处理脚本 `prep_aml.py` 跑校验时连续两次 AssertionError：
+  ① `还有非数值列: ['is_suspicious']`；② `存在缺失值`。
+- **做法**：
+  ① 布尔列 `is_suspicious`(True/False) 转成 int：`df[TARGET] = df[TARGET].astype(int)`。
+  ② 缺失值分列处理：数值列用**中位数** `df[num] = df[num].fillna(df[num].median())`；
+     文字列用**众数** `df[c] = df[c].fillna(df[c].mode()[0])`。
+- **为什么**：① numpy 的 `select_dtypes(include=[np.number])` **不把 bool 当数值**，
+  但模型能认 0/1，转一下即可。② 中位数不受极端值影响（比均值稳），众数代表最常见类别；
+  本例缺失极少（135/74.9万），怎么填都不影响大局，但流程必须有。
+- **坑**：EDA 只抽了 5 万行看，显示 0 缺失；全量 74.9 万行却冒出 3 列缺失 —— **抽样结论不能当全量结论**。
+  另 pandas 3.x 里 `dt.dayofweek` 已弃用，改用 `dt.day_of_week`。
+- **复用**：任何预处理脚本的收尾校验都写这两句 assert：
+  `select_dtypes(exclude=[np.number])` 查非数值 + `isna().sum().sum()` 查缺失，能提前拦住大部分低级错误。
